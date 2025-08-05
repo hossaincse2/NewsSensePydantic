@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NewsSense - AI News Intelligence Agent</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-lg border-b-2 border-indigo-200">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-indigo-600 text-white p-2 rounded-lg">
+                        <i class="fas fa-brain text-xl"></i>
+                    </div>
+                    <h1 class="text-2xl font-bold text-gray-800">NewsSense</h1>
+                    <span class="bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full text-sm font-medium">AI Powered</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <div id="status-indicator" class="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
+                    <span class="text-sm text-gray-600">System Online</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-6 py-8">
+        <!-- Agent Cards -->
+        <div class="grid md:grid-cols-3 gap-6 mb-8">
+            <!-- Trending News Agent -->
+            <div class="bg-white rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300 overflow-hidden">
+                <div class="bg-gradient-to-r from-green-500 to-emerald-600 p-4">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-chart-line text-white text-xl"></i>
+                        <h2 class="text-xl font-bold text-white">Trending News</h2>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <p class="text-gray-600 mb-4">Get the latest trending headlines by topic</p>
+                    <div class="space-y-3">
+                        <select id="trending-topic" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                            <option value="ai">Artificial Intelligence</option>
+                            <option value="tech">Technology</option>
+                            <option value="politics">Politics</option>
+                            <option value="finance">Finance</option>
+                        </select>
+                        <button id="get-trending" class="w-full bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg transition-colors duration-200">
+                            <i class="fas fa-search mr-2"></i>Get Trending
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fact Checker Agent -->
+            <div class="bg-white rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300 overflow-hidden">
+                <div class="bg-gradient-to-r from-blue-500 to-cyan-600 p-4">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-shield-alt text-white text-xl"></i>
+                        <h2 class="text-xl font-bold text-white">Fact Checker</h2>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <p class="text-gray-600 mb-4">Verify claims using AI-powered fact checking</p>
+                    <div class="space-y-3">
+                        <textarea id="fact-claim" placeholder="Enter a claim to fact-check..." class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent h-20 resize-none"></textarea>
+                        <button id="fact-check" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg transition-colors duration-200">
+                            <i class="fas fa-check-circle mr-2"></i>Fact Check
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- News Summarizer Agent -->
+            <div class="bg-white rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300 overflow-hidden">
+                <div class="bg-gradient-to-r from-purple-500 to-pink-600 p-4">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-file-alt text-white text-xl"></i>
+                        <h2 class="text-xl font-bold text-white">News Summarizer</h2>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <p class="text-gray-600 mb-4">Summarize long articles into key points</p>
+                    <div class="space-y-3">
+                        <textarea id="article-text" placeholder="Paste article text here..." class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent h-20 resize-none"></textarea>
+                        <button id="summarize" class="w-full bg-purple-500 hover:bg-purple-600 text-white font-semibold py-2 px-4 rounded-lg transition-colors duration-200">
+                            <i class="fas fa-compress-alt mr-2"></i>Summarize
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="results" class="bg-white rounded-xl shadow-lg p-6 min-h-[400px]">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-xl font-bold text-gray-800">Results</h3>
+                <div id="loading" class="hidden">
+                    <div class="flex items-center space-x-2">
+                        <div class="animate-spin rounded-full h-5 w-5 border-b-2 border-indigo-600"></div>
+                        <span class="text-sm text-gray-600">Processing...</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Default State -->
+            <div id="default-state" class="text-center py-16">
+                <div class="text-gray-400 mb-4">
+                    <i class="fas fa-robot text-6xl"></i>
+                </div>
+                <h4 class="text-xl font-semibold text-gray-600 mb-2">Welcome to NewsSense</h4>
+                <p class="text-gray-500">Choose an agent above to get started with AI-powered news intelligence</p>
+            </div>
+
+            <!-- Results Content -->
+            <div id="results-content" class="hidden">
+                <div class="flex items-center space-x-2 mb-4">
+                    <div id="agent-icon" class="w-8 h-8 rounded-full flex items-center justify-center text-white"></div>
+                    <span id="agent-name" class="font-semibold text-gray-800"></span>
+                    <span id="timestamp" class="text-sm text-gray-500"></span>
+                </div>
+                <div id="result-data" class="space-y-3"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-200 mt-12">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <p class="text-gray-600">© 2025 NewsSense - AI News Intelligence Agent</p>
+                <div class="flex items-center space-x-4">
+                    <span class="text-sm text-gray-500">Powered by</span>
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-code text-indigo-600"></i>
+                        <span class="text-sm font-medium">Flask + AI</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        $(document).ready(function() {
+            // Helper function to show loading
+            function showLoading() {
+                $('#loading').removeClass('hidden');
+                $('#default-state').addClass('hidden');
+                $('#results-content').addClass('hidden');
+            }
+
+            // Helper function to hide loading
+            function hideLoading() {
+                $('#loading').addClass('hidden');
+            }
+
+            // Helper function to display results
+            function displayResults(response, agentType) {
+                hideLoading();
+                $('#default-state').addClass('hidden');
+                $('#results-content').removeClass('hidden');
+
+                // Set agent info
+                const agentConfigs = {
+                    trending: { icon: 'fas fa-chart-line', name: 'Trending News Agent', color: 'bg-green-500' },
+                    factcheck: { icon: 'fas fa-shield-alt', name: 'Fact Checker Agent', color: 'bg-blue-500' },
+                    summarize: { icon: 'fas fa-file-alt', name: 'News Summarizer Agent', color: 'bg-purple-500' }
+                };
+
+                const config = agentConfigs[agentType];
+                $('#agent-icon').html(`<i class="${config.icon}"></i>`).attr('class', `w-8 h-8 rounded-full flex items-center justify-center text-white ${config.color}`);
+                $('#agent-name').text(config.name);
+                $('#timestamp').text(new Date(response.timestamp).toLocaleString());
+
+                // Display data based on agent type
+                const resultData = $('#result-data');
+                resultData.empty();
+
+                if (response.status === 'error') {
+                    resultData.html(`
+                        <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-exclamation-triangle text-red-500"></i>
+                                <span class="font-semibold text-red-700">Error</span>
+                            </div>
+                            <p class="text-red-600 mt-2">${response.data.error}</p>
+                        </div>
+                    `);
+                    return;
+                }
+
+                if (agentType === 'trending') {
+                    const headlines = response.data;
+                    resultData.html(`
+                        <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+                            <h4 class="font-semibold text-green-800 mb-3">Latest Headlines</h4>
+                            <ul class="space-y-2">
+                                ${headlines.map(headline => `
+                                    <li class="flex items-start space-x-2">
+                                        <i class="fas fa-newspaper text-green-600 mt-1"></i>
+                                        <span class="text-gray-700">${headline}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    `);
+                } else if (agentType === 'factcheck') {
+                    const data = response.data;
+                    const verificationColors = {
+                        'CONFIRMED': 'green',
+                        'UNCONFIRMED': 'yellow',
+                        'INSUFFICIENT_DATA': 'gray'
+                    };
+                    const color = verificationColors[data.verification] || 'gray';
+                    
+                    resultData.html(`
+                        <div class="bg-${color}-50 border border-${color}-200 rounded-lg p-4">
+                            <div class="flex items-center space-x-2 mb-3">
+                                <span class="bg-${color}-100 text-${color}-800 px-3 py-1 rounded-full text-sm font-medium">
+                                    ${data.verification}
+                                </span>
+                            </div>
+                            <p class="text-gray-700 mb-4">${data.summary}</p>
+                            <div>
+                                <h5 class="font-semibold text-gray-800 mb-2">Sources:</h5>
+                                <ul class="space-y-1">
+                                    ${data.sources.map(source => `
+                                        <li class="text-sm text-gray-600">• ${source}</li>
+                                    `).join('')}
+                                </ul>
+                            </div>
+                        </div>
+                    `);
+                } else if (agentType === 'summarize') {
+                    const summaryPoints = response.data;
+                    resultData.html(`
+                        <div class="bg-purple-50 border border-purple-200 rounded-lg p-4">
+                            <h4 class="font-semibold text-purple-800 mb-3">Key Points</h4>
+                            <ul class="space-y-2">
+                                ${summaryPoints.map((point, index) => `
+                                    <li class="flex items-start space-x-2">
+                                        <span class="bg-purple-200 text-purple-800 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold">${index + 1}</span>
+                                        <span class="text-gray-700">${point}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    `);
+                }
+            }
+
+            // Trending News Handler
+            $('#get-trending').click(function() {
+                const topic = $('#trending-topic').val();
+                showLoading();
+
+                $.ajax({
+                    url: '/api/trending',
+                    method: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ topic: topic }),
+                    success: function(response) {
+                        displayResults(response, 'trending');
+                    },
+                    error: function(xhr) {
+                        hideLoading();
+                        console.error('Error:', xhr.responseJSON);
+                    }
+                });
+            });
+
+            // Fact Checker Handler
+            $('#fact-check').click(function() {
+                const claim = $('#fact-claim').val().trim();
+                if (!claim) {
+                    alert('Please enter a claim to fact-check');
+                    return;
+                }
+
+                showLoading();
+
+                $.ajax({
+                    url: '/api/fact-check',
+                    method: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ claim: claim }),
+                    success: function(response) {
+                        displayResults(response, 'factcheck');
+                    },
+                    error: function(xhr) {
+                        hideLoading();
+                        console.error('Error:', xhr.responseJSON);
+                    }
+                });
+            });
+
+            // Summarizer Handler
+            $('#summarize').click(function() {
+                const articleText = $('#article-text').val().trim();
+                if (!articleText) {
+                    alert('Please enter article text to summarize');
+                    return;
+                }
+
+                showLoading();
+
+                $.ajax({
+                    url: '/api/summarize',
+                    method: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ article_text: articleText }),
+                    success: function(response) {
+                        displayResults(response, 'summarize');
+                    },
+                    error: function(xhr) {
+                        hideLoading();
+                        console.error('Error:', xhr.responseJSON);
+                    }
+                });
+            });
+
+            // Demo button - Get trending AI news
+            setTimeout(function() {
+                $('#trending-topic').val('ai');
+            }, 500);
+        });
+    </script>
+</body>
+</html>
